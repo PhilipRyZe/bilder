@@ -584,3 +584,35 @@ input[type="color"] {
     }
     .balken-fuellung.unbestimmt { animation: none; }
 }
+
+/* ---------- Editor (Nachbearbeiten) ---------- */
+
+.oder { margin: 0.9rem 0 0; color: var(--ink-soft); font-size: 0.85rem; text-align: center; }
+.versteckt:focus-visible + .oder .knopf { border-color: var(--accent); }
+
+#bg-editor { margin-top: 1.5rem; }
+#bg-editor [hidden] { display: none; }
+
+.ed-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1rem 0; }
+.ed-zoom { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: auto; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ed-zoom .knopf { min-width: 2rem; padding-inline: 0.6rem; }
+.ed-aktionen { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.knopf:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+.wz {
+    padding: 0.4rem 0.95rem; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--bg); color: var(--ink-soft); font: inherit; font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
+}
+.wz[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+.ed-flaeche {
+    max-height: 60vh; overflow: auto; margin-bottom: 0.75rem;
+    border: 1px solid var(--line); border-radius: 0.8rem;
+}
+.ed-wrap { position: relative; width: 100%; }
+#ed-canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.ed-ring {
+    position: absolute; border: 1px solid #fff; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); transform: translate(-50%, -50%);
+}

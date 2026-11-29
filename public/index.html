@@ -6,7 +6,7 @@
     <title>Bild-Tools | Philip Janßen</title>
     <meta name="description" content="Bilder komprimieren und Hintergründe entfernen, kostenlos und direkt im Browser. Deine Bilder verlassen dein Gerät nicht.">
     <link rel="icon" href="Logo_PJ.png" />
-    <link rel="stylesheet" href="bilder.css">
+    <link rel="stylesheet" href="bilder.css?v=2">
     <script>
         // Dark Mode schon vor dem ersten Zeichnen setzen, damit nichts aufblitzt
         (function () {
@@ -95,6 +95,8 @@
                     <span class="drop-titel">Bild hierher ziehen oder auswählen</span>
                     <span class="drop-info">Am besten klappt es mit Personen, Tieren und Produkten.</span>
                 </label>
+                <input class="versteckt" type="file" id="datei-manuell" accept="image/*">
+                <p class="oder">oder <label class="knopf klein" for="datei-manuell">ohne KI von Hand freistellen</label></p>
 
                 <div class="optionen">
                     <div class="option">
@@ -111,6 +113,52 @@
                     <p class="status" id="bg-status" aria-live="polite"></p>
                 </div>
                 <p class="fehler" id="bg-fehler" role="alert" hidden></p>
+
+                <div id="bg-editor" hidden>
+                    <div class="ed-leiste" role="group" aria-label="Werkzeug">
+                        <button type="button" class="wz" data-werkzeug="entfernen" aria-pressed="true">Entfernen</button>
+                        <button type="button" class="wz" data-werkzeug="wiederherstellen" aria-pressed="false">Wiederherstellen</button>
+                        <button type="button" class="wz" data-werkzeug="zauberstab" aria-pressed="false">Zauberstab</button>
+                        <button type="button" class="wz" data-werkzeug="hand" aria-pressed="false">Verschieben</button>
+                    </div>
+                    <div class="optionen">
+                        <div class="option" id="ed-opt-groesse">
+                            <label class="option-label" for="ed-groesse">Größe: <b id="ed-groesse-wert">40</b> px</label>
+                            <input type="range" id="ed-groesse" min="4" max="200" value="40">
+                        </div>
+                        <div class="option" id="ed-opt-weich">
+                            <label class="option-label" for="ed-weich">Weiche Kante: <b id="ed-weich-wert">30</b> %</label>
+                            <input type="range" id="ed-weich" min="0" max="100" value="30">
+                        </div>
+                        <div class="option" id="ed-opt-toleranz" hidden>
+                            <label class="option-label" for="ed-toleranz">Toleranz: <b id="ed-toleranz-wert">25</b></label>
+                            <input type="range" id="ed-toleranz" min="1" max="100" value="25">
+                        </div>
+                        <div class="option" id="ed-opt-global" hidden>
+                            <label class="option-label"><input type="checkbox" id="ed-global"> Im ganzen Bild entfernen</label>
+                        </div>
+                    </div>
+                    <div class="ed-leiste">
+                        <button type="button" class="knopf klein" id="ed-undo" disabled>Rückgängig</button>
+                        <button type="button" class="knopf klein" id="ed-redo" disabled>Wiederholen</button>
+                        <span class="ed-zoom">
+                            <button type="button" class="knopf klein" id="ed-zoom-minus" aria-label="Verkleinern">−</button>
+                            <span id="ed-zoom-wert">100 %</span>
+                            <button type="button" class="knopf klein" id="ed-zoom-plus" aria-label="Vergrößern">+</button>
+                        </span>
+                    </div>
+                    <div class="ed-flaeche schachbrett" id="ed-flaeche">
+                        <div class="ed-wrap" id="ed-wrap">
+                            <canvas id="ed-canvas"></canvas>
+                            <div class="ed-ring" id="ed-ring" hidden></div>
+                        </div>
+                    </div>
+                    <p class="note">Bei Zoom über 100 % mit „Verschieben“ den Ausschnitt bewegen. Rückgängig: Strg + Z.</p>
+                    <div class="ed-aktionen">
+                        <button type="button" class="knopf primaer" id="ed-ok">Übernehmen</button>
+                        <button type="button" class="knopf" id="ed-abbruch">Abbrechen</button>
+                    </div>
+                </div>
 
                 <div id="bg-ergebnis" hidden>
                     <div class="vergleich">
@@ -134,7 +182,10 @@
                         </div>
                     </div>
 
-                    <button type="button" class="knopf primaer" id="bg-download">Als PNG speichern</button>
+                    <div class="ed-aktionen">
+                        <button type="button" class="knopf primaer" id="bg-download">Als PNG speichern</button>
+                        <button type="button" class="knopf" id="bg-bearbeiten">Nachbearbeiten</button>
+                    </div>
                 </div>
             </div>
             <p class="note">Beim ersten Mal wird das KI-Modell einmalig von IMG.LY geladen und im Browser zwischengespeichert. Danach geht es schneller. Je nach Gerät dauert das Bearbeiten ein paar Sekunden bis etwa eine halbe Minute. Dein Bild bleibt auf deinem Gerät.</p>
@@ -146,6 +197,6 @@
         <a href="https://github.com/PhilipRyZe/bilder" target="_blank" rel="noopener">Quellcode dieser Seite</a>
     </footer>
 
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=2"></script>
 </body>
 </html>

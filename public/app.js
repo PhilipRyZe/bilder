@@ -1,3 +1,5 @@
+import { BildEditor } from "./editor.js";
+
 const $ = (id) => document.getElementById(id);
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -388,6 +390,7 @@ function setzeFarbe(farbe) {
 
 async function bgStarten(datei) {
   const lauf = ++bgLauf;
+  editorSchliessen(false);
   bgDatei = datei;
   bgFehler("");
   $("bg-ergebnis").hidden = true;
@@ -474,6 +477,61 @@ for (const knopf of document.querySelectorAll(".farbe")) {
 $("bg-farbe-eigen").addEventListener("input", (ev) => {
   for (const k of document.querySelectorAll(".farbe")) k.setAttribute("aria-pressed", "false");
   setzeFarbe(ev.target.value);
+});
+
+/* ---------- Nachbearbeiten (Editor) ---------- */
+
+let editor = null;
+const ed = () => editor || (editor = new BildEditor());
+
+async function editorOeffnen(maske) {
+  try {
+    const passt = await ed().oeffne(bgDatei, maske);
+    $("bg-ergebnis").hidden = true;
+    $("bg-editor").hidden = false;
+    if (!passt) bgFehler("Die KI-Auswahl passte nicht zum Bild (z. B. gedrehtes Foto). Du startest deshalb ohne sie.");
+    $("bg-editor").scrollIntoView({ block: "nearest" });
+  } catch (fehler) {
+    console.warn("Editor:", fehler);
+    bgFehler("Der Editor konnte das Bild nicht öffnen.");
+  }
+}
+
+function editorSchliessen(ergebnisZeigen) {
+  if (editor) editor.schliesse();
+  $("bg-editor").hidden = true;
+  $("bg-ergebnis").hidden = !(ergebnisZeigen && bgErgebnis);
+}
+
+async function editorUebernehmen() {
+  const blob = await ed().exportiere();
+  if (bgErgebnisUrl) URL.revokeObjectURL(bgErgebnisUrl);
+  bgErgebnis = blob;
+  bgErgebnisUrl = URL.createObjectURL(blob);
+  $("bg-vorher").src = bgOriginalUrl;
+  $("bg-nachher").src = bgErgebnisUrl;
+  setzeFarbe(bgFarbe);
+  editorSchliessen(true);
+}
+
+function manuellStarten(datei) {
+  bgLauf++; // laufende KI-Berechnung verwerfen
+  bgFortschritt(false);
+  bgFehler("");
+  bgDatei = datei;
+  if (bgOriginalUrl) URL.revokeObjectURL(bgOriginalUrl);
+  bgOriginalUrl = URL.createObjectURL(datei);
+  bgErgebnis = null;
+  editorOeffnen(null);
+}
+
+$("bg-bearbeiten").addEventListener("click", () => { bgFehler(""); editorOeffnen(bgErgebnis); });
+$("ed-ok").addEventListener("click", editorUebernehmen);
+$("ed-abbruch").addEventListener("click", () => editorSchliessen(true));
+$("datei-manuell").addEventListener("change", (ev) => {
+  const bild = [...ev.target.files].find(istBild);
+  ev.target.value = "";
+  if (bild) manuellStarten(bild);
 });
 
 /* ---------- Start ---------- */
