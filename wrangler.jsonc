@@ -1,0 +1,10 @@
+{
+  "name": "bilder",
+  "compatibility_date": "2025-09-01",
+  "routes": [
+    { "pattern": "bilder.pjanssen.cc", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public"
+  }
+}
